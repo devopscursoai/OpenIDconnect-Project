@@ -99,7 +99,7 @@ https://auth.lab.local/application/o/authorize/?response_type=code&client_id=<CL
 
 After logging in as `akadmin` I landed on the debugger with an authorization code. The warning about the state not matching is expected, because I typed `test123` myself instead of using the one the site generated.
 
-![OAuth debugger success](screenshots/02-oauth-debugger-success.png)
+![OAuth debugger success](docs/02-oauth-debugger-success.png)
 
 ## Part 3: Registering the app in Entra ID
 
@@ -127,7 +127,7 @@ In Authentik: Directory, Federation and Social login, New Source, Entra ID OAuth
 
 This is the source overview after creating it. The callback URL on the page is the one that goes into the Entra redirect URI. The authorization and token URLs still say `common`, which becomes a problem in a minute.
 
-![Source overview](screenshots/04-authentik-source-overview.png)
+![Source overview](docs/04-authentik-source-overview.png)
 
 ### Showing the button on the login page
 

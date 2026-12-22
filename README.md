@@ -87,7 +87,7 @@ Before touching Entra I wanted to know Authentik itself was fine as an OpenID pr
 
 The thing that confused me for a while is the redirect URI. It is not an Authentik address. It belongs to whatever application will use the login, and you type it into the provider. I had no real app, so I used the OAuth debugger site as a stand-in: `https://oauthdebugger.com/debug`, set to Strict.
 
-![Provider overview](screenshots/01-provider-overview.png)
+![Provider overview](docs/01-provider-overview.png)
 
 One snag here: saving the provider with an empty redirect row gave "Internal server error". The log showed the PATCH requests failing with a 400. Removing the empty row (or filling it in) fixed it.
 
@@ -112,7 +112,7 @@ In the Entra admin center I made a new app registration called Authentik:
 
 This is the permissions page of the enterprise application after consent:
 
-![Entra permissions](screenshots/03-entra-permissions.png)
+![Entra permissions](docs/03-entra-permissions.png)
 
 Entra only accepts https redirect URIs (plain http is allowed for localhost only). That is the real reason this whole setup needed Caddy and a trusted certificate. The redirect to `auth.lab.local` happens in my browser, so Entra never has to reach my machine.
 
@@ -133,11 +133,11 @@ This is the source overview after creating it. The callback URL on the page is t
 
 The source doesn't appear on the login page until it is attached to the identification stage: Flows and Stages, Stages, `default-authentication-identification`, and then pick the Entra source under Source settings, further down the same form.
 
-![Identification stage](screenshots/05-identification-stage.png)
+![Identification stage](docs/05-identification-stage.png)
 
 After that the Microsoft logo shows up under the login box. I had to use a private window to see it, because I was still logged in as `akadmin` in the normal one and Authentik just skipped the login page.
 
-![Login page](screenshots/06-login-page-microsoft-button.png)
+![Login page](docs/06-login-page-microsoft-button.png)
 
 ## Part 5: The errors I ran into
 
@@ -145,7 +145,7 @@ After that the Microsoft logo shows up under the login box. I had to use a priva
 
 Clicking the Microsoft button sent me back to the login page with this message at the bottom:
 
-![AADSTS50194](screenshots/07-aadsts50194-error.png)
+![AADSTS50194](docs/07-aadsts50194-error.png)
 
 My Entra app is single tenant, but the source was using Microsoft's `/common` endpoints, and those are only allowed for multi-tenant apps. The fix is to replace `common` with the tenant (directory) ID in three places on the source:
 
@@ -159,13 +159,13 @@ I left the profile URL (`https://graph.microsoft.com/v1.0/me`) and the well-know
 
 The tenant ID is blurred in this screenshot:
 
-![Tenant URLs](screenshots/08-source-tenant-urls.png)
+![Tenant URLs](docs/08-source-tenant-urls.png)
 
 ### "Interface can only be accessed by internal users"
 
 After that fix, Microsoft let Olga in and Authentik created her account, and then showed this:
 
-![Permission denied](screenshots/09-permission-denied-internal.png)
+![Permission denied](docs/09-permission-denied-internal.png)
 
 Users that come from a source are created as the external type, and the Authentik dashboard only opens for internal users. Applications that use Authentik for login still work for external users, it's only the Authentik interface that is blocked. Changing the user to internal (on the user itself, or in the User Write stage of the enrollment flow so every new Entra user is internal) gets past it.
 
@@ -173,17 +173,17 @@ Users that come from a source are created as the external type, and the Authenti
 
 Paul signed in through the Microsoft button in an InPrivate window and ended up on his settings page in Authentik:
 
-![Signed in](screenshots/10-signin-success-user-settings.png)
+![Signed in](docs/10-signin-success-user-settings.png)
 
 Two things I noticed here. The username is his full Entra user principal name, and the email field is empty. I haven't mapped that yet, so it's something to look at next.
 
 On the Entra side both test users are assigned to the Authentik enterprise application:
 
-![Users and groups](screenshots/11-entra-users-and-groups.png)
+![Users and groups](docs/11-entra-users-and-groups.png)
 
 and the sign-in logs show the successful logins for Paul and Olga against Microsoft Graph (request IDs, IP addresses and the domain are blurred):
 
-![Sign-in logs](screenshots/12-entra-signin-logs.png)
+![Sign-in logs](docs/12-entra-signin-logs.png)
 
 ## Odd behaviour worth knowing about
 
